@@ -47,14 +47,23 @@ export default function LocationSection() {
               {CHURCH_ADDRESS}
             </p>
 
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/get-involved/plan-your-visit" className="btn btn-primary">
+            <div className="mt-6 flex flex-nowrap gap-2 sm:flex-wrap sm:gap-3">
+              <Link
+                href="/get-involved/plan-your-visit"
+                className="btn btn-primary shrink-0 whitespace-nowrap !px-3 !text-[10px] !tracking-normal sm:!px-7 sm:!text-xs sm:!tracking-[0.06em]"
+              >
                 Plan Your Visit
               </Link>
-              <Link href="/churches/find" className="btn btn-outline">
+              <Link
+                href="/churches/find"
+                className="btn btn-outline shrink-0 whitespace-nowrap !px-3 !text-[10px] !tracking-normal sm:!px-7 sm:!text-xs sm:!tracking-[0.06em]"
+              >
                 Directions
               </Link>
-              <Link href="/churches/find" className="btn btn-outline">
+              <Link
+                href="/churches/find"
+                className="btn btn-outline shrink-0 whitespace-nowrap !px-3 !text-[10px] !tracking-normal sm:!px-7 sm:!text-xs sm:!tracking-[0.06em]"
+              >
                 All Locations
               </Link>
             </div>
