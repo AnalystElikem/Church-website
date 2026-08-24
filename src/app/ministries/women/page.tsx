@@ -5,6 +5,7 @@ import OtherMinistries from "@/components/ministries/OtherMinistries";
 import MinistryEventPoster from "@/components/ministries/MinistryEventPoster";
 import MinistryLeaders from "@/components/ministries/MinistryLeaders";
 import MinistryGallery from "@/components/ministries/MinistryGallery";
+import { getMinistryHero, getMinistryGallery } from "@/lib/content-source";
 
 export const metadata: Metadata = {
   title: "Women's Ministry",
@@ -37,7 +38,13 @@ const circles = [
   },
 ];
 
-export default function WomenMinistryPage() {
+export const revalidate = 300;
+
+export default async function WomenMinistryPage() {
+  const [hero, gallery] = await Promise.all([
+    getMinistryHero("Women"),
+    getMinistryGallery("Women"),
+  ]);
   return (
     <>
       {/* Editorial centered intro — no full-bleed dark banner */}
@@ -69,7 +76,7 @@ export default function WomenMinistryPage() {
 
       <section className="relative h-[320px] w-full overflow-hidden md:h-[420px]">
         <Image
-          src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=1600&q=80"
+          src={hero || "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=1600&q=80"}
           alt="Women's fellowship"
           fill
           className="object-cover"
@@ -121,6 +128,7 @@ export default function WomenMinistryPage() {
       <MinistryEventPoster />
 
       <MinistryGallery
+        images={gallery}
         heading="Women in Action"
         subtitle="Fellowship, prayer, and sisterhood in Christ."
       />

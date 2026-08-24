@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { newsItems } from "@/data/content";
+import { getNews } from "@/lib/content-source";
 
 export const metadata: Metadata = {
   title: "News",
@@ -9,7 +9,10 @@ export const metadata: Metadata = {
     "The latest news and announcements from The Lord's Pentecostal Church International.",
 };
 
-export default function NewsPage() {
+export const revalidate = 300;
+
+export default async function NewsPage() {
+  const newsItems = await getNews();
   const [featured, ...rest] = newsItems;
 
   return (

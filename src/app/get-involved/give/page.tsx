@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { getPageBanner } from "@/lib/content-source";
 import GivingForm from "@/components/get-involved/GivingForm";
 
 export const metadata: Metadata = {
@@ -8,13 +9,16 @@ export const metadata: Metadata = {
     "Give online to support the work of TLPCI — tithes, offerings, missions, and building — by Mobile Money or bank card.",
 };
 
-export default function GivePage() {
+export const revalidate = 300;
+
+export default async function GivePage() {
+  const banner = await getPageBanner("Give");
   return (
     <>
       {/* Top banner photo — like the COP page */}
       <section className="relative h-[280px] w-full overflow-hidden md:h-[400px]">
         <Image
-          src="https://images.unsplash.com/photo-1438232992991-995b7058bbb3?w=1800&q=80"
+          src={banner || "https://images.unsplash.com/photo-1438232992991-995b7058bbb3?w=1800&q=80"}
           alt="Our church congregation"
           fill
           className="object-cover"

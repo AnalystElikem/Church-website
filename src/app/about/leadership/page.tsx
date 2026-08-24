@@ -2,17 +2,15 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { User } from "lucide-react";
-import {
-  generalOverseer,
-  executiveCouncil,
-  pastOverseers,
-} from "@/data/content";
+import { getLeadership } from "@/lib/content-source";
 
 export const metadata: Metadata = {
   title: "Leadership",
   description:
     "Meet the General Overseer, Executive Council, and past overseers of The Lord's Pentecostal Church International.",
 };
+
+export const revalidate = 300;
 
 function PersonPhoto({ src, alt }: { src: string; alt: string }) {
   return (
@@ -34,8 +32,12 @@ function PersonPhoto({ src, alt }: { src: string; alt: string }) {
   );
 }
 
-export default function LeadershipPage() {
-  const go = generalOverseer;
+export default async function LeadershipPage() {
+  const {
+    generalOverseer: go,
+    council: executiveCouncil,
+    pastOverseers,
+  } = await getLeadership();
 
   return (
     <>

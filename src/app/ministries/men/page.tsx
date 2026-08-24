@@ -5,12 +5,15 @@ import OtherMinistries from "@/components/ministries/OtherMinistries";
 import MinistryLeaders from "@/components/ministries/MinistryLeaders";
 import MinistryGallery from "@/components/ministries/MinistryGallery";
 import MinistryEventPoster from "@/components/ministries/MinistryEventPoster";
+import { getMinistryHero, getMinistryGallery } from "@/lib/content-source";
 
 export const metadata: Metadata = {
   title: "Men's Ministry",
   description:
     "The Men's Ministry of TLPCI — building men of integrity, faith, and leadership for their homes and the church.",
 };
+
+export const revalidate = 300;
 
 const pillars = [
   {
@@ -44,12 +47,16 @@ const leaders = [
   { name: "Deacon Patrick Acquah", role: "National Coordinator", image: "" },
 ];
 
-export default function MenMinistryPage() {
+export default async function MenMinistryPage() {
+  const [hero, gallery] = await Promise.all([
+    getMinistryHero("Men"),
+    getMinistryGallery("Men"),
+  ]);
   return (
     <>
       <section className="relative h-[240px] overflow-hidden md:h-[320px]">
         <Image
-          src="https://images.unsplash.com/photo-1524230572899-a752b3835840?w=1600&q=80"
+          src={hero || "https://images.unsplash.com/photo-1524230572899-a752b3835840?w=1600&q=80"}
           alt="Men's ministry"
           fill
           className="object-cover"
@@ -147,6 +154,7 @@ export default function MenMinistryPage() {
       <MinistryEventPoster />
 
       <MinistryGallery
+        images={gallery}
         heading="Men in Action"
         subtitle="Fellowship, service, and brotherhood in Christ."
       />

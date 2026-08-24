@@ -4,6 +4,7 @@ import Link from "next/link";
 import { HandHeart, Plane, HeartHandshake } from "lucide-react";
 import OtherMinistries from "@/components/ministries/OtherMinistries";
 import MinistryGallery from "@/components/ministries/MinistryGallery";
+import { getMinistryHero, getMinistryGallery } from "@/lib/content-source";
 import PrayersForSouls from "@/components/ministries/PrayersForSouls";
 
 export const metadata: Metadata = {
@@ -30,12 +31,18 @@ const paths = [
   },
 ];
 
-export default function MissionsMinistryPage() {
+export const revalidate = 300;
+
+export default async function MissionsMinistryPage() {
+  const [hero, gallery] = await Promise.all([
+    getMinistryHero("Missions"),
+    getMinistryGallery("Missions"),
+  ]);
   return (
     <>
       <section className="relative min-h-[380px] overflow-hidden md:min-h-[440px]">
         <Image
-          src="https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?w=1600&q=80"
+          src={hero || "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?w=1600&q=80"}
           alt="Missions"
           fill
           className="object-cover"
@@ -152,6 +159,7 @@ export default function MissionsMinistryPage() {
 
       {/* Gallery */}
       <MinistryGallery
+        images={gallery}
         heading="Missions in Action"
         subtitle="Crusades, outreaches, and lives touched by the gospel."
       />

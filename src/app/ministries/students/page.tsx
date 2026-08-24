@@ -6,6 +6,7 @@ import OtherMinistries from "@/components/ministries/OtherMinistries";
 import MinistryEventPoster from "@/components/ministries/MinistryEventPoster";
 import MinistryLeaders from "@/components/ministries/MinistryLeaders";
 import MinistryGallery from "@/components/ministries/MinistryGallery";
+import { getMinistryHero, getMinistryGallery } from "@/lib/content-source";
 
 export const metadata: Metadata = {
   title: "TELPSAM — Students Ministry",
@@ -60,13 +61,19 @@ const leaders = [
   { name: "Pastor Elikem M. Aflakpui", role: "National Coordinator", image: "" },
 ];
 
-export default function StudentsMinistryPage() {
+export const revalidate = 300;
+
+export default async function StudentsMinistryPage() {
+  const [hero, gallery] = await Promise.all([
+    getMinistryHero("Students"),
+    getMinistryGallery("Students"),
+  ]);
   return (
     <>
       {/* Hero — image + brand */}
       <section className="relative min-h-[560px] overflow-hidden bg-footer-bg md:min-h-[600px]">
         <Image
-          src="https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=1600&q=80"
+          src={hero || "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=1600&q=80"}
           alt="TELPSAM students"
           fill
           className="object-cover opacity-45"
@@ -267,6 +274,7 @@ export default function StudentsMinistryPage() {
       <MinistryEventPoster />
 
       <MinistryGallery
+        images={gallery}
         heading="TELPSAM in Action"
         subtitle="Fellowship, evangelism, retreats, and campus life in Christ."
       />

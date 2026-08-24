@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { getPageBanner } from "@/lib/content-source";
 import Link from "next/link";
 import { Radio, Calendar, Clock, Youtube, Facebook } from "lucide-react";
 
@@ -23,7 +24,10 @@ const upcoming = [
   { title: "The Lord's Hour", when: "Wednesday · 10:00 pm" },
 ];
 
-export default function LivestreamPage() {
+export const revalidate = 300;
+
+export default async function LivestreamPage() {
+  const banner = await getPageBanner("Livestream");
   return (
     <>
       {/* Theater-style dark page */}
@@ -46,7 +50,7 @@ export default function LivestreamPage() {
           {/* Player */}
           <div className="relative mt-8 aspect-video overflow-hidden bg-black shadow-2xl">
             <Image
-              src="https://images.unsplash.com/photo-1438232992991-995b7058bbb3?w=1400&q=80"
+              src={banner || "https://images.unsplash.com/photo-1438232992991-995b7058bbb3?w=1400&q=80"}
               alt="Livestream"
               fill
               className="object-cover opacity-40"

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { getPageBanner } from "@/lib/content-source";
 import Link from "next/link";
 import { Users, Baby, Shirt, Coffee } from "lucide-react";
 import PlanVisitForm from "@/components/get-involved/PlanVisitForm";
@@ -30,12 +31,15 @@ const serviceTimes = [
   },
 ];
 
-export default function PlanYourVisitPage() {
+export const revalidate = 300;
+
+export default async function PlanYourVisitPage() {
+  const banner = await getPageBanner("Plan Your Visit");
   return (
     <>
       <section className="relative min-h-[430px] overflow-hidden">
         <Image
-          src="https://images.unsplash.com/photo-1438232992991-995b7058bbb3?w=1600&q=80"
+          src={banner || "https://images.unsplash.com/photo-1438232992991-995b7058bbb3?w=1600&q=80"}
           alt="Church worship service"
           fill
           className="object-cover"

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { getPageBanner } from "@/lib/content-source";
 import { Lock, Heart, Users } from "lucide-react";
 import PrayerRequestForm from "@/components/get-involved/PrayerRequestForm";
 
@@ -9,12 +10,15 @@ export const metadata: Metadata = {
     "Submit a prayer request to The Lord's Pentecostal Church International — our team will stand with you in prayer.",
 };
 
-export default function PrayerRequestPage() {
+export const revalidate = 300;
+
+export default async function PrayerRequestPage() {
+  const banner = await getPageBanner("Prayer Request");
   return (
     <>
       <section className="relative min-h-[360px] overflow-hidden">
         <Image
-          src="https://images.unsplash.com/photo-1507692049790-de58290a4334?w=1600&q=80"
+          src={banner || "https://images.unsplash.com/photo-1507692049790-de58290a4334?w=1600&q=80"}
           alt="Prayer"
           fill
           className="object-cover"

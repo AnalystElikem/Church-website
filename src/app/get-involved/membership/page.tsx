@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { getPageBanner } from "@/lib/content-source";
 import Link from "next/link";
 import { Check } from "lucide-react";
 
@@ -23,7 +24,10 @@ const benefits = [
   "Fellowship and mutual support",
 ];
 
-export default function MembershipPage() {
+export const revalidate = 300;
+
+export default async function MembershipPage() {
+  const banner = await getPageBanner("Membership");
   return (
     <>
       {/* Split hero */}
@@ -47,7 +51,7 @@ export default function MembershipPage() {
           </div>
           <div className="relative min-h-[320px] lg:min-h-[500px]">
             <Image
-              src="https://images.unsplash.com/photo-1524230572899-a752b3835840?w=1200&q=80"
+              src={banner || "https://images.unsplash.com/photo-1524230572899-a752b3835840?w=1200&q=80"}
               alt="Church family"
               fill
               className="object-cover"

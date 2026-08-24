@@ -4,6 +4,7 @@ import Link from "next/link";
 import OtherMinistries from "@/components/ministries/OtherMinistries";
 import MinistryLeaders from "@/components/ministries/MinistryLeaders";
 import MinistryGallery from "@/components/ministries/MinistryGallery";
+import { getMinistryHero, getMinistryGallery } from "@/lib/content-source";
 import MinistryEventPoster from "@/components/ministries/MinistryEventPoster";
 
 export const metadata: Metadata = {
@@ -24,13 +25,19 @@ const leaders = [
   { name: "Mr. Caleb Awuku", role: "National Coordinator", image: "" },
 ];
 
-export default function YouthMinistryPage() {
+export const revalidate = 300;
+
+export default async function YouthMinistryPage() {
+  const [hero, gallery] = await Promise.all([
+    getMinistryHero("Youth"),
+    getMinistryGallery("Youth"),
+  ]);
   return (
     <>
       {/* Full dark banner with big type */}
       <section className="relative min-h-[70vh] overflow-hidden bg-[#111]">
         <Image
-          src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1600&q=80"
+          src={hero || "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1600&q=80"}
           alt="Youth ministry"
           fill
           className="object-cover opacity-50"
@@ -112,6 +119,7 @@ export default function YouthMinistryPage() {
       <MinistryEventPoster />
 
       <MinistryGallery
+        images={gallery}
         heading="Youth in Action"
         subtitle="Camps, fellowships, and outreach — life together in Christ."
       />

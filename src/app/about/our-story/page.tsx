@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { getPageBanner } from "@/lib/content-source";
 import Link from "next/link";
 import { CHURCH_NAME } from "@/lib/constants";
 
@@ -55,7 +56,10 @@ const quickLinks = [
   { label: "Find a Church", href: "/churches/find" },
 ];
 
-export default function OurStoryPage() {
+export const revalidate = 300;
+
+export default async function OurStoryPage() {
+  const banner = await getPageBanner("Our Story");
   return (
     <>
       {/* Big intro */}
@@ -82,7 +86,7 @@ export default function OurStoryPage() {
         <div className="mx-auto grid max-w-[1100px] items-center gap-10 px-4 py-16 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-24">
           <div className="relative min-h-[320px] overflow-hidden shadow-sm md:min-h-[420px]">
             <Image
-              src="https://images.unsplash.com/photo-1438232992991-995b7058bbb3?w=1000&q=80"
+              src={banner || "https://images.unsplash.com/photo-1438232992991-995b7058bbb3?w=1000&q=80"}
               alt={CHURCH_NAME}
               fill
               className="object-cover"

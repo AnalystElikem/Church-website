@@ -1,10 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import SectionHeading from "@/components/ui/SectionHeading";
-import { newsItems } from "@/data/content";
+import { newsItems as fallbackNews } from "@/data/content";
+import type { NewsItem } from "@/lib/content-source";
 
-export default function BottomColumns() {
-  const latest = newsItems.slice(0, 4);
+export default function BottomColumns({ news }: { news?: NewsItem[] }) {
+  const latest = (news && news.length ? news : fallbackNews).slice(0, 4);
 
   return (
     <section className="bg-white py-16 lg:py-24">

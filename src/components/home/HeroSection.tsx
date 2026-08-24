@@ -6,7 +6,9 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { CHURCH_NAME } from "@/lib/constants";
 
-const slides = [
+type Slide = { title: string; text: string; image: string };
+
+const DEFAULT_SLIDES: Slide[] = [
   {
     title: "Welcome to TLPCI",
     text: "You are not here by chance — come and be part of a family where faith grows and lives are transformed.",
@@ -29,7 +31,8 @@ const slides = [
 
 const SLIDE_INTERVAL = 6000;
 
-export default function HeroSection() {
+export default function HeroSection({ slides: slidesProp }: { slides?: Slide[] }) {
+  const slides = slidesProp && slidesProp.length ? slidesProp : DEFAULT_SLIDES;
   const [active, setActive] = useState(0);
 
   useEffect(() => {

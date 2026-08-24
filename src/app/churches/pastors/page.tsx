@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { getPageBanner } from "@/lib/content-source";
 import Link from "next/link";
 import MinistersDirectory from "@/components/churches/MinistersDirectory";
 
@@ -9,12 +10,15 @@ export const metadata: Metadata = {
     "Meet the apostles, prophets, pastors, reverends, and elders who shepherd The Lord's Pentecostal Church International.",
 };
 
-export default function PastorsPage() {
+export const revalidate = 300;
+
+export default async function PastorsPage() {
+  const banner = await getPageBanner("Our Ministers");
   return (
     <>
       <section className="relative h-[200px] w-full overflow-hidden md:h-[280px]">
         <Image
-          src="https://images.unsplash.com/photo-1478146896981-b80fe463b330?w=1600&q=80"
+          src={banner || "https://images.unsplash.com/photo-1478146896981-b80fe463b330?w=1600&q=80"}
           alt="Our Ministers"
           fill
           className="object-cover"

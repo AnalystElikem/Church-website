@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { getPageBanner } from "@/lib/content-source";
 import Link from "next/link";
 import {
   MapPin,
@@ -54,13 +55,16 @@ const socials = [
   { icon: Youtube, label: "YouTube", href: "#" },
 ];
 
-export default function ContactPage() {
+export const revalidate = 300;
+
+export default async function ContactPage() {
+  const banner = await getPageBanner("Contact");
   return (
     <>
       {/* Banner */}
       <section className="relative h-[220px] w-full overflow-hidden md:h-[300px]">
         <Image
-          src="https://images.unsplash.com/photo-1524230572899-a752b3835840?w=1600&q=80"
+          src={banner || "https://images.unsplash.com/photo-1524230572899-a752b3835840?w=1600&q=80"}
           alt="Contact us"
           fill
           className="object-cover"

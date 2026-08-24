@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Play, Headphones, BookOpen, User, Clock } from "lucide-react";
-import { sermons } from "@/data/content";
+import { getSermons } from "@/lib/content-source";
 
 export const metadata: Metadata = {
   title: "Sermons",
@@ -10,7 +10,10 @@ export const metadata: Metadata = {
     "Watch and listen to sermons from The Lord's Pentecostal Church International — grow in the Word anytime.",
 };
 
-export default function SermonsPage() {
+export const revalidate = 300;
+
+export default async function SermonsPage() {
+  const sermons = await getSermons();
   const [featured, ...rest] = sermons;
 
   return (
@@ -62,10 +65,12 @@ export default function SermonsPage() {
                   <User className="h-4 w-4 text-primary" />
                   {featured.speaker}
                 </li>
-                <li className="flex items-center gap-2">
-                  <BookOpen className="h-4 w-4 text-primary" />
-                  {featured.scripture}
-                </li>
+                {featured.scripture && (
+                  <li className="flex items-center gap-2">
+                    <BookOpen className="h-4 w-4 text-primary" />
+                    {featured.scripture}
+                  </li>
+                )}
                 <li className="flex items-center gap-2">
                   <Clock className="h-4 w-4 text-primary" />
                   {featured.duration}
@@ -118,7 +123,9 @@ export default function SermonsPage() {
                       {sermon.title}
                     </h3>
                     <p className="mt-1 text-sm text-text-muted">
-                      {sermon.speaker} · {sermon.scripture} · {sermon.duration}
+                      {[sermon.speaker, sermon.scripture, sermon.duration]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </p>
                   </div>
                   <div className="text-left sm:text-right">

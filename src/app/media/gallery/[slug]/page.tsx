@@ -3,10 +3,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { galleryAlbums, getGalleryAlbum } from "@/data/content";
+import { galleryAlbums } from "@/data/content";
+import { getGalleryAlbum, getGalleryAlbums } from "@/lib/content-source";
 import GalleryLightbox from "@/components/media/GalleryLightbox";
 
 type Props = { params: Promise<{ slug: string }> };
+
+export const revalidate = 300;
 
 export function generateStaticParams() {
   return galleryAlbums.map((album) => ({ slug: album.slug }));
@@ -14,16 +17,17 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const album = getGalleryAlbum(slug);
+  const album = await getGalleryAlbum(slug);
   return { title: album ? album.title : "Gallery" };
 }
 
 export default async function GalleryAlbumPage({ params }: Props) {
   const { slug } = await params;
-  const album = getGalleryAlbum(slug);
+  const album = await getGalleryAlbum(slug);
   if (!album) notFound();
 
-  const others = galleryAlbums.filter((a) => a.slug !== album.slug).slice(0, 4);
+  const all = await getGalleryAlbums();
+  const others = all.filter((a) => a.slug !== album.slug).slice(0, 4);
 
   return (
     <>
@@ -47,7 +51,7 @@ export default async function GalleryAlbumPage({ params }: Props) {
               All galleries
             </Link>
             <p className="mt-3 text-xs font-bold uppercase tracking-[0.25em] text-white/70">
-              {album.category} · {album.date} · {album.photos.length} photos
+              {album.category} · {album.date} · {album.photos?.length ?? 0} photos
             </p>
             <h1 className="mt-2 text-3xl font-bold uppercase text-white md:text-5xl">
               {album.title}
@@ -64,7 +68,7 @@ export default async function GalleryAlbumPage({ params }: Props) {
 
       <section className="bg-muted-surface py-14 lg:py-20">
         <div className="mx-auto max-w-[1200px] px-4 lg:px-8">
-          <GalleryLightbox photos={album.photos} title={album.title} />
+          <GalleryLightbox photos={album.photos ?? []} title={album.title} />
         </div>
       </section>
 

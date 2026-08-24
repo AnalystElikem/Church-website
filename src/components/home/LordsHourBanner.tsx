@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 
-export default function LordsHourBanner() {
+export default function LordsHourBanner({ image }: { image?: string | null }) {
+  const src = image || "/images/home/lords-hour.jpg";
   return (
     <section className="bg-muted-surface py-12 lg:py-16">
       <div className="mx-auto max-w-[1100px] px-4 lg:px-8">
@@ -11,7 +12,7 @@ export default function LordsHourBanner() {
           className="group block overflow-hidden shadow-md transition-shadow hover:shadow-xl"
         >
           <Image
-            src="/images/home/lords-hour.jpg"
+            src={src}
             alt="Join us every Wednesday for The Lord's Hour — corporate prayer for all TLPCI members and associates, 10PM to 11PM GMT."
             width={1536}
             height={1024}

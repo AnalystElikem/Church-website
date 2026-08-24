@@ -13,7 +13,8 @@ const message = [
   "May the Lord bless you richly, strengthen your heart, and lead you into a deeper knowledge of His grace and purpose for your life.",
 ];
 
-export default function PastorsWelcome() {
+export default function PastorsWelcome({ goImage }: { goImage?: string | null }) {
+  const image = goImage || "/images/leadership/general-overseer.jpg";
   return (
     <section className="bg-white py-16 lg:py-24">
       <div className="mx-auto max-w-[1400px] px-4 lg:px-8">
@@ -22,7 +23,7 @@ export default function PastorsWelcome() {
         <div className="grid gap-10 lg:grid-cols-[minmax(0,420px)_1fr] lg:gap-14">
           <div className="relative aspect-[3/4] overflow-hidden bg-surface shadow-sm lg:aspect-auto lg:h-full">
             <Image
-              src="/images/leadership/general-overseer.jpg"
+              src={image}
               alt={GO_NAME}
               fill
               className="object-cover object-top"

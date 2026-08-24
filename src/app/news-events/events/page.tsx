@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Clock, MapPin, CalendarDays, Home } from "lucide-react";
-import { events } from "@/data/content";
+import { getEvents, getPageBanner } from "@/lib/content-source";
 
 export const metadata: Metadata = {
   title: "Events",
@@ -10,13 +10,22 @@ export const metadata: Metadata = {
     "Upcoming events, crusades, and gatherings at The Lord's Pentecostal Church International.",
 };
 
-export default function EventsPage() {
+export const revalidate = 300;
+
+const DEFAULT_BANNER =
+  "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=1600&q=80";
+
+export default async function EventsPage() {
+  const [events, banner] = await Promise.all([
+    getEvents(),
+    getPageBanner("Events"),
+  ]);
   return (
     <>
       {/* Banner */}
       <section className="relative h-[200px] w-full overflow-hidden md:h-[280px]">
         <Image
-          src="https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=1600&q=80"
+          src={banner || DEFAULT_BANNER}
           alt="Events"
           fill
           className="object-cover"

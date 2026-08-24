@@ -3,16 +3,13 @@ import Link from "next/link";
 import { Clock, MapPin } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { CHURCH_LOGO } from "@/lib/constants";
-import { events } from "@/data/content";
+import { events as fallbackEvents } from "@/data/content";
+import type { EventItem } from "@/lib/content-source";
 
-// Poster images live in /public/images/events/ — add a filename here when a
-// poster is ready and the placeholder is replaced automatically.
-const posters: Record<number, string> = {
-  // 1: "/images/events/workers-training.jpg",
-};
-
-export default function EventsBar() {
-  const featured = events.slice(0, 3);
+export default function EventsBar({ events }: { events?: EventItem[] }) {
+  const list: EventItem[] =
+    events && events.length ? events : fallbackEvents;
+  const featured = list.slice(0, 3);
 
   return (
     <section className="bg-muted-surface py-16 lg:py-24">
@@ -28,7 +25,7 @@ export default function EventsBar() {
 
         <div className="mx-auto grid max-w-[420px] gap-6 md:mx-0 md:max-w-none md:grid-cols-3">
           {featured.map((event) => {
-            const poster = posters[event.id];
+            const poster = event.poster;
             return (
               <Link
                 key={event.id}

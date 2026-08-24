@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { getPageBanner } from "@/lib/content-source";
 import Link from "next/link";
 import { GraduationCap, BookOpen, HeartHandshake, MapPin } from "lucide-react";
 
@@ -13,13 +14,16 @@ const academyLocations = ["Kwashieman", "Ashaiman"];
 
 const programmes = ["Certificate", "Diploma", "Degree", "Masters"];
 
-export default function EducationPage() {
+export const revalidate = 300;
+
+export default async function EducationPage() {
+  const banner = await getPageBanner("Education");
   return (
     <>
       {/* Hero */}
       <section className="relative h-[240px] overflow-hidden md:h-[340px]">
         <Image
-          src="https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=1600&q=80"
+          src={banner || "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=1600&q=80"}
           alt="Education"
           fill
           className="object-cover"

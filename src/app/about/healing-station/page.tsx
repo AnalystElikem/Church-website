@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { getPageBanner } from "@/lib/content-source";
 import Link from "next/link";
 import { Clock, Sparkles, BedDouble, Stethoscope, MapPin } from "lucide-react";
 
@@ -27,13 +28,16 @@ const facilities = [
   },
 ];
 
-export default function HealingStationPage() {
+export const revalidate = 300;
+
+export default async function HealingStationPage() {
+  const banner = await getPageBanner("Healing Station");
   return (
     <>
       {/* Hero */}
       <section className="relative min-h-[380px] overflow-hidden md:min-h-[460px]">
         <Image
-          src="https://images.unsplash.com/photo-1507692049790-de58290a4334?w=1600&q=80"
+          src={banner || "https://images.unsplash.com/photo-1507692049790-de58290a4334?w=1600&q=80"}
           alt="The Tokokoe Healing Station"
           fill
           className="object-cover"

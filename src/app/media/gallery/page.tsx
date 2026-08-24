@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import GalleryAlbumGrid from "@/components/media/GalleryAlbumGrid";
+import { getGalleryAlbums } from "@/lib/content-source";
 
 export const metadata: Metadata = {
   title: "Gallery",
@@ -8,7 +9,10 @@ export const metadata: Metadata = {
     "Photos from worship, events, and ministry life at The Lord's Pentecostal Church International.",
 };
 
-export default function GalleryPage() {
+export const revalidate = 300;
+
+export default async function GalleryPage() {
+  const albums = await getGalleryAlbums();
   return (
     <>
       <section className="bg-white">
@@ -25,7 +29,7 @@ export default function GalleryPage() {
         </div>
       </section>
 
-      <GalleryAlbumGrid />
+      <GalleryAlbumGrid albums={albums} />
 
       <section className="bg-[#1a1a1a] py-12">
         <div className="mx-auto max-w-[720px] px-4 text-center lg:px-8">

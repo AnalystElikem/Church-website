@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { getPageBanner } from "@/lib/content-source";
 import Link from "next/link";
 import BranchDirectory from "@/components/churches/BranchDirectory";
 
@@ -9,12 +10,15 @@ export const metadata: Metadata = {
     "Find a TLPCI branch near you — search our 200+ congregations across Ghana and beyond.",
 };
 
-export default function ChurchLocatorPage() {
+export const revalidate = 300;
+
+export default async function ChurchLocatorPage() {
+  const banner = await getPageBanner("Find a Church");
   return (
     <>
       <section className="relative h-[200px] w-full overflow-hidden md:h-[280px]">
         <Image
-          src="https://images.unsplash.com/photo-1438232992991-995b7058bbb3?w=1600&q=80"
+          src={banner || "https://images.unsplash.com/photo-1438232992991-995b7058bbb3?w=1600&q=80"}
           alt="Find a Church"
           fill
           className="object-cover"

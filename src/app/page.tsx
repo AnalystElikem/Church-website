@@ -8,23 +8,40 @@ import DailyDevotion from "@/components/home/DailyDevotion";
 import TestimoniesSection from "@/components/home/TestimoniesSection";
 import BottomColumns from "@/components/home/BottomColumns";
 import LocationSection from "@/components/home/LocationSection";
+import {
+  getEvents,
+  getNews,
+  getSermons,
+  getHeroSlides,
+  getHomeSettings,
+  getLeadership,
+} from "@/lib/content-source";
 
-// Regenerate at most once a day so the verse & devotion of the day advance
-// automatically — no rebuild or manual posting required.
-export const revalidate = 86400;
+// Regenerate periodically so the verse & devotion of the day advance
+// automatically and ERPNext content stays fresh — no rebuild or manual posting.
+export const revalidate = 300;
 
-export default function Home() {
+export default async function Home() {
+  const [slides, sermons, events, news, home, leadership] = await Promise.all([
+    getHeroSlides(),
+    getSermons(),
+    getEvents(),
+    getNews(),
+    getHomeSettings(),
+    getLeadership(),
+  ]);
+
   return (
     <>
-      <HeroSection />
+      <HeroSection slides={slides ?? undefined} />
       <DontGiveUpBanner />
-      <PastorsWelcome />
-      <LordsHourBanner />
-      <SermonsSection />
-      <EventsBar />
+      <PastorsWelcome goImage={leadership.generalOverseer.image} />
+      <LordsHourBanner image={home.advertisementBanner} />
+      <SermonsSection sermons={sermons} />
+      <EventsBar events={events} />
       <DailyDevotion />
-      <TestimoniesSection />
-      <BottomColumns />
+      <TestimoniesSection background={home.testimoniesBackground} />
+      <BottomColumns news={news} />
       <LocationSection />
     </>
   );

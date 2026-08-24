@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { getPageBanner } from "@/lib/content-source";
 import Link from "next/link";
 import { BookOpen } from "lucide-react";
 import { basisOfFaith } from "@/data/content";
@@ -10,13 +11,16 @@ export const metadata: Metadata = {
     "Our mission and basis of faith — the fundamental truths The Lord's Pentecostal Church International holds to.",
 };
 
-export default function WhatWeBelievePage() {
+export const revalidate = 300;
+
+export default async function WhatWeBelievePage() {
+  const banner = await getPageBanner("What We Believe");
   return (
     <>
       {/* Banner */}
       <section className="relative h-[200px] w-full overflow-hidden md:h-[280px]">
         <Image
-          src="https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=1600&q=80"
+          src={banner || "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=1600&q=80"}
           alt="What We Believe"
           fill
           className="object-cover"

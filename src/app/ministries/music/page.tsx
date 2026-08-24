@@ -5,6 +5,7 @@ import { Music2, Mic2, Users, Sliders } from "lucide-react";
 import OtherMinistries from "@/components/ministries/OtherMinistries";
 import MinistryEventPoster from "@/components/ministries/MinistryEventPoster";
 import MinistryLeaders from "@/components/ministries/MinistryLeaders";
+import { getMinistryHero } from "@/lib/content-source";
 
 export const metadata: Metadata = {
   title: "Music Ministry",
@@ -39,12 +40,15 @@ const teams = [
   },
 ];
 
-export default function MusicMinistryPage() {
+export const revalidate = 300;
+
+export default async function MusicMinistryPage() {
+  const hero = await getMinistryHero("Music");
   return (
     <>
       <section className="relative h-[240px] overflow-hidden md:h-[320px]">
         <Image
-          src="https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=1600&q=80"
+          src={hero || "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=1600&q=80"}
           alt="Music ministry"
           fill
           className="object-cover"

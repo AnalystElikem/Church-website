@@ -6,6 +6,7 @@ import OtherMinistries from "@/components/ministries/OtherMinistries";
 import MinistryEventPoster from "@/components/ministries/MinistryEventPoster";
 import MinistryLeaders from "@/components/ministries/MinistryLeaders";
 import MinistryGallery from "@/components/ministries/MinistryGallery";
+import { getMinistryHero, getMinistryGallery } from "@/lib/content-source";
 
 const leaders = [
   { name: "", role: "Senior Deacon", image: "" },
@@ -42,12 +43,18 @@ const duties = [
   },
 ];
 
-export default function DeaconsMinistryPage() {
+export const revalidate = 300;
+
+export default async function DeaconsMinistryPage() {
+  const [hero, gallery] = await Promise.all([
+    getMinistryHero("Deacons & Deaconesses"),
+    getMinistryGallery("Deacons & Deaconesses"),
+  ]);
   return (
     <>
       <section className="relative h-[240px] overflow-hidden md:h-[320px]">
         <Image
-          src="https://images.unsplash.com/photo-1544776193-352d25ca82cd?w=1600&q=80"
+          src={hero || "https://images.unsplash.com/photo-1544776193-352d25ca82cd?w=1600&q=80"}
           alt="Deacons and deaconesses"
           fill
           className="object-cover"
@@ -141,6 +148,7 @@ export default function DeaconsMinistryPage() {
       <MinistryEventPoster />
 
       <MinistryGallery
+        images={gallery}
         heading="Serving in Action"
         subtitle="The ministry of helps at work in the house of God."
       />

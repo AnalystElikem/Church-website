@@ -3,20 +3,26 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { galleryAlbums } from "@/data/content";
+import { galleryAlbums as fallbackAlbums } from "@/data/content";
+import type { GalleryAlbum } from "@/lib/content-source";
 
-const filters = [
-  "All",
-  ...Array.from(new Set(galleryAlbums.map((a) => a.category))),
-];
-
-export default function GalleryAlbumGrid() {
+export default function GalleryAlbumGrid({
+  albums: albumsProp,
+}: {
+  albums?: GalleryAlbum[];
+}) {
+  const source = albumsProp && albumsProp.length ? albumsProp : fallbackAlbums;
   const [active, setActive] = useState("All");
 
+  const filters = useMemo(
+    () => ["All", ...Array.from(new Set(source.map((a) => a.category)))],
+    [source]
+  );
+
   const albums = useMemo(() => {
-    if (active === "All") return galleryAlbums;
-    return galleryAlbums.filter((a) => a.category === active);
-  }, [active]);
+    if (active === "All") return source;
+    return source.filter((a) => a.category === active);
+  }, [active, source]);
 
   return (
     <>
@@ -73,7 +79,7 @@ export default function GalleryAlbumGrid() {
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
                     <div className="absolute bottom-0 left-0 p-5">
                       <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/70">
-                        {item.category} · {item.photos.length} photos
+                        {item.category} · {item.photos?.length ?? 0} photos
                       </p>
                       <p className="mt-1 text-lg font-bold text-white">
                         {item.title}

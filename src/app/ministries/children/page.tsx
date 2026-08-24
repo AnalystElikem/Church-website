@@ -4,6 +4,7 @@ import Link from "next/link";
 import OtherMinistries from "@/components/ministries/OtherMinistries";
 import MinistryLeaders from "@/components/ministries/MinistryLeaders";
 import MinistryGallery from "@/components/ministries/MinistryGallery";
+import { getMinistryHero, getMinistryGallery } from "@/lib/content-source";
 import MinistryEventPoster from "@/components/ministries/MinistryEventPoster";
 
 export const metadata: Metadata = {
@@ -26,7 +27,13 @@ const leaders = [
   { name: "Ps. John N. Timpo", role: "National Coordinator", image: "" },
 ];
 
-export default function ChildrenMinistryPage() {
+export const revalidate = 300;
+
+export default async function ChildrenMinistryPage() {
+  const [hero, gallery] = await Promise.all([
+    getMinistryHero("Children"),
+    getMinistryGallery("Children"),
+  ]);
   return (
     <>
       {/* Split hero — unique to Children */}
@@ -34,7 +41,7 @@ export default function ChildrenMinistryPage() {
         <div className="mx-auto grid max-w-[1200px] lg:grid-cols-2">
           <div className="relative min-h-[280px] lg:min-h-[480px]">
             <Image
-              src="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=1200&q=80"
+              src={hero || "https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=1200&q=80"}
               alt="Children's ministry"
               fill
               className="object-cover"
@@ -98,6 +105,7 @@ export default function ChildrenMinistryPage() {
       <MinistryEventPoster />
 
       <MinistryGallery
+        images={gallery}
         heading="Children in Action"
         subtitle="Moments from our classes, events, and celebrations."
       />

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { getPageBanner } from "@/lib/content-source";
 import { Users, Monitor, Music, Baby, HandHeart, Megaphone } from "lucide-react";
 import VolunteerForm from "@/components/get-involved/VolunteerForm";
 
@@ -42,13 +43,16 @@ const teams = [
   },
 ];
 
-export default function VolunteerPage() {
+export const revalidate = 300;
+
+export default async function VolunteerPage() {
+  const banner = await getPageBanner("Volunteer");
   return (
     <>
       {/* Hero */}
       <section className="relative h-[280px] overflow-hidden md:h-[360px]">
         <Image
-          src="https://images.unsplash.com/photo-1544776193-352d25ca82cd?w=1600&q=80"
+          src={banner || "https://images.unsplash.com/photo-1544776193-352d25ca82cd?w=1600&q=80"}
           alt="Volunteers serving together"
           fill
           className="object-cover"
