@@ -168,7 +168,7 @@ export default async function EducationPage() {
             lives of students who might otherwise have been left behind.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/get-involved/give" className="btn btn-white">
+            <Link href="/contact" className="btn btn-white">
               Support a student
             </Link>
             <Link href="/contact" className="btn btn-outline !border-white/60 !text-white hover:!bg-white/10">

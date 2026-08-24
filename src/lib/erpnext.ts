@@ -14,6 +14,11 @@ const BASE_URL = (process.env.ERPNEXT_URL || "").replace(/\/+$/, "");
 const API_KEY = process.env.ERPNEXT_API_KEY || "";
 const API_SECRET = process.env.ERPNEXT_API_SECRET || "";
 
+// Separate, create-only credentials for writing form submissions into ERPNext.
+// Server-only — never referenced from client code.
+const WRITE_API_KEY = process.env.ERPNEXT_WRITE_API_KEY || "";
+const WRITE_API_SECRET = process.env.ERPNEXT_WRITE_API_SECRET || "";
+
 // How often (seconds) cached ERPNext data is refreshed. 5 minutes — edits in
 // ERPNext appear on the site within this window, no rebuild needed.
 export const ERPNEXT_REVALIDATE = 300;
@@ -136,6 +141,45 @@ export function absoluteFileUrl(path?: string | null): string | null {
   if (/^https?:\/\//i.test(path)) return path;
   if (!BASE_URL) return null;
   return `${BASE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
+}
+
+/** Whether write (create) credentials are configured. */
+export function erpnextWriteConfigured(): boolean {
+  return Boolean(BASE_URL && WRITE_API_KEY && WRITE_API_SECRET);
+}
+
+/**
+ * Create a record in ERPNext using the create-only write user. Returns true on
+ * success. Used server-side only (form submissions → Website Submission).
+ */
+export async function erpnextCreate(
+  doctype: string,
+  data: Record<string, unknown>
+): Promise<boolean> {
+  if (!erpnextWriteConfigured()) return false;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    const res = await fetch(
+      `${BASE_URL}/api/resource/${encodeURIComponent(doctype)}`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `token ${WRITE_API_KEY}:${WRITE_API_SECRET}`,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(data),
+        signal: controller.signal,
+        cache: "no-store",
+      }
+    );
+    return res.ok;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** Hostname of the ERPNext site, for next.config image allow-listing. */

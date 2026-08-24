@@ -1,52 +1,57 @@
 "use client";
 
-import { useState } from "react";
 import FormSuccess from "./FormSuccess";
+import PhoneInput from "./PhoneInput";
+import { useFormSubmit } from "@/lib/useFormSubmit";
 
 export default function VolunteerForm({ areas }: { areas: string[] }) {
-  const [submitted, setSubmitted] = useState(false);
+  const { submitted, submitting, error, handleSubmit, reset } =
+    useFormSubmit("Volunteer");
 
   if (submitted) {
     return (
       <FormSuccess
         title="Thank you for stepping up!"
         message="We've received your interest to serve. A ministry leader will be in touch about next steps."
-        onReset={() => setSubmitted(false)}
+        onReset={reset}
       />
     );
   }
 
   return (
     <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        setSubmitted(true);
-      }}
+      onSubmit={handleSubmit}
       className="grid h-fit gap-4 bg-white p-6 shadow-sm md:grid-cols-2 md:p-8"
     >
+      <input type="hidden" name="_subject" value="New volunteer interest — TLPCI website" />
       <input
         type="text"
+        name="_gotcha"
+        tabIndex={-1}
+        autoComplete="off"
+        className="hidden"
+        aria-hidden="true"
+      />
+      <input
+        type="text"
+        name="name"
         required
         minLength={2}
         placeholder="Full name *"
         className="field"
         aria-label="Full name"
       />
-      <input
-        type="tel"
-        required
-        placeholder="Phone number *"
-        className="field"
-        aria-label="Phone number"
-      />
+      <PhoneInput required />
       <input
         type="email"
+        name="email"
         required
         placeholder="Email address *"
         className="field md:col-span-2"
         aria-label="Email address"
       />
       <select
+        name="area"
         required
         className="field md:col-span-2"
         aria-label="Area of interest"
@@ -61,12 +66,22 @@ export default function VolunteerForm({ areas }: { areas: string[] }) {
       </select>
       <textarea
         rows={4}
+        name="about"
         placeholder="Tell us about yourself and your availability"
         className="field md:col-span-2"
         aria-label="About yourself"
       />
-      <button type="submit" className="btn btn-primary w-fit md:col-span-2">
-        Submit Interest
+      {error && (
+        <p className="text-sm text-primary md:col-span-2">
+          Sorry, something went wrong. Please try again in a moment.
+        </p>
+      )}
+      <button
+        type="submit"
+        disabled={submitting}
+        className="btn btn-primary w-fit md:col-span-2 disabled:opacity-60"
+      >
+        {submitting ? "Submitting…" : "Submit Interest"}
       </button>
     </form>
   );

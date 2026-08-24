@@ -58,7 +58,6 @@ export const navLinks = [
       { label: "Membership", href: "/get-involved/membership" },
       { label: "Volunteer", href: "/get-involved/volunteer" },
       { label: "Prayer Request", href: "/get-involved/prayer-request" },
-      { label: "Give", href: "/get-involved/give" },
     ],
   },
   { label: "Contact", href: "/contact" },
@@ -812,6 +811,5 @@ export const footerLinks = {
     { label: "Membership", href: "/get-involved/membership" },
     { label: "Volunteer", href: "/get-involved/volunteer" },
     { label: "Prayer Request", href: "/get-involved/prayer-request" },
-    { label: "Give", href: "/get-involved/give" },
   ],
 };

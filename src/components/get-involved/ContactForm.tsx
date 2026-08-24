@@ -1,31 +1,41 @@
 "use client";
 
-import { useState } from "react";
 import FormSuccess from "./FormSuccess";
+import PhoneInput from "./PhoneInput";
+import { useFormSubmit } from "@/lib/useFormSubmit";
 
 export default function ContactForm() {
-  const [submitted, setSubmitted] = useState(false);
+  const { submitted, submitting, error, handleSubmit, reset } =
+    useFormSubmit("Contact");
 
   if (submitted) {
     return (
       <FormSuccess
         title="Message sent — thank you!"
         message="We've received your message and a member of our team will get back to you soon."
-        onReset={() => setSubmitted(false)}
+        onReset={reset}
       />
     );
   }
 
   return (
     <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        setSubmitted(true);
-      }}
+      onSubmit={handleSubmit}
       className="grid gap-4 bg-white p-6 shadow-sm sm:grid-cols-2 md:p-8"
     >
+      <input type="hidden" name="_subject" value="New contact message — TLPCI website" />
+      {/* Honeypot: bots fill this hidden field; Formspree drops those */}
       <input
         type="text"
+        name="_gotcha"
+        tabIndex={-1}
+        autoComplete="off"
+        className="hidden"
+        aria-hidden="true"
+      />
+      <input
+        type="text"
+        name="name"
         required
         minLength={2}
         placeholder="Full name *"
@@ -34,19 +44,16 @@ export default function ContactForm() {
       />
       <input
         type="email"
+        name="email"
         required
         placeholder="Email address *"
         className="field"
         aria-label="Email address"
       />
-      <input
-        type="tel"
-        placeholder="Phone number"
-        className="field"
-        aria-label="Phone number"
-      />
+      <PhoneInput />
       <input
         type="text"
+        name="subject"
         required
         placeholder="Subject *"
         className="field"
@@ -54,14 +61,25 @@ export default function ContactForm() {
       />
       <textarea
         rows={5}
+        name="message"
         required
         minLength={10}
         placeholder="Your message *"
         className="field sm:col-span-2"
         aria-label="Your message"
       />
-      <button type="submit" className="btn btn-primary w-fit sm:col-span-2">
-        Send Message
+      {error && (
+        <p className="text-sm text-primary sm:col-span-2">
+          Sorry, something went wrong sending your message. Please try again or
+          email us directly.
+        </p>
+      )}
+      <button
+        type="submit"
+        disabled={submitting}
+        className="btn btn-primary w-fit sm:col-span-2 disabled:opacity-60"
+      >
+        {submitting ? "Sending…" : "Send Message"}
       </button>
     </form>
   );

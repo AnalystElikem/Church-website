@@ -1,55 +1,68 @@
 "use client";
 
-import { useState } from "react";
 import BranchSelect from "./BranchSelect";
 import FormSuccess from "./FormSuccess";
+import PhoneInput from "./PhoneInput";
+import { useFormSubmit } from "@/lib/useFormSubmit";
 
 export default function PlanVisitForm() {
-  const [submitted, setSubmitted] = useState(false);
+  const { submitted, submitting, error, handleSubmit, reset } =
+    useFormSubmit("Plan a Visit");
 
   if (submitted) {
     return (
       <FormSuccess
         title="Thank you!"
         message="We've received your visit plan. A local host will reach out to welcome you and help you settle in."
-        onReset={() => setSubmitted(false)}
+        onReset={reset}
       />
     );
   }
 
   return (
     <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        setSubmitted(true);
-      }}
+      onSubmit={handleSubmit}
       className="grid h-fit gap-4 bg-white p-6 shadow-sm sm:grid-cols-2 md:p-8"
     >
+      <input type="hidden" name="_subject" value="New visit plan — TLPCI website" />
       <input
         type="text"
+        name="_gotcha"
+        tabIndex={-1}
+        autoComplete="off"
+        className="hidden"
+        aria-hidden="true"
+      />
+      <input
+        type="text"
+        name="name"
         required
         minLength={2}
         className="field"
         placeholder="Full name *"
         aria-label="Full name"
       />
-      <input
-        type="tel"
-        required
-        className="field"
-        placeholder="Phone number *"
-        aria-label="Phone number"
-      />
+      <PhoneInput required />
       <BranchSelect required className="field" />
-      <input type="date" className="field" aria-label="Visit date" />
+      <input type="date" name="visit_date" className="field" aria-label="Visit date" />
       <textarea
         rows={4}
+        name="details"
         className="field sm:col-span-2"
         placeholder="Children attending, accessibility needs, or questions (optional)"
         aria-label="Additional visit details"
       />
-      <button type="submit" className="btn btn-primary w-fit sm:col-span-2">
-        Plan My Visit
+      {error && (
+        <p className="text-sm text-primary sm:col-span-2">
+          Sorry, something went wrong. Please try again in a moment.
+        </p>
+      )}
+      <button
+        type="submit"
+        disabled={submitting}
+        className="btn btn-primary w-fit sm:col-span-2 disabled:opacity-60"
+      >
+        {submitting ? "Sending…" : "Plan My Visit"}
       </button>
     </form>
   );

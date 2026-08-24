@@ -28,7 +28,6 @@ const routes = [
   "/get-involved/membership",
   "/get-involved/volunteer",
   "/get-involved/prayer-request",
-  "/get-involved/give",
   "/contact",
 ];
 

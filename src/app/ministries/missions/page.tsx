@@ -107,8 +107,8 @@ export default async function MissionsMinistryPage() {
             })}
           </div>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
-            <Link href="/get-involved/give" className="btn btn-primary">
-              Partner financially
+            <Link href="/contact" className="btn btn-primary">
+              Partner with us
             </Link>
             <Link href="/get-involved/prayer-request" className="btn btn-outline">
               Pray with us
