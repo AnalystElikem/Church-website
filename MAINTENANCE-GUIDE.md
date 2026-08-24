@@ -45,7 +45,8 @@ That's it. If you can do those three steps, you can update almost anything below
 | TELPSAM campuses | `src/app/ministries/students/page.tsx` |
 | The Lord's Academy locations | `src/app/about/education/page.tsx` |
 | Service / meeting times | `src/app/media/livestream/page.tsx` & `src/app/get-involved/plan-your-visit/page.tsx` |
-| Events, News, Sermons | `src/data/content.ts` (candidates for ERPNext — see §7) |
+| Events, News, Sermons, Gallery, Leadership, hero slider, page banners | **ERPNext** (`tlpci.frappe.cloud`) — see §7. Built-in defaults live in `src/data/content.ts` |
+| Form submissions (Contact, Prayer, etc.) | **ERPNext → Website Submission** — see §9 |
 | Social-share preview image | `public/og-image.jpg` |
 | Site icon (favicon) & logo | `public/tlpci-logo.png` |
 | All photos | `public/images/…` (see §2 and `public/images/README.md`) |
@@ -53,6 +54,12 @@ That's it. If you can do those three steps, you can update almost anything below
 ---
 
 ## 2. Images — what to add and exactly where
+
+> **Most changeable images now live in ERPNext (§7)** — hero slides, ministry
+> heroes, gallery photos, event posters, news/sermon images, page banners. Upload
+> them there and they replace the built-in ones. The folders below are the
+> **built-in fallbacks** the site shows until an ERPNext image is set (and for
+> the few fixed images like the logo and GO portrait).
 
 All images live under `public/images/`, organised into folders. There's a map
 in `public/images/README.md`, and a `_PUT-IMAGES-HERE.txt` note inside each
@@ -182,25 +189,62 @@ covers). Add, edit, or remove entries, save, and do the golden loop.
 
 ---
 
-## 7. Events, News, Sermons — and ERPNext
+## 7. ERPNext — the content admin (Events, News, Sermons, Gallery & more)
 
-**Right now** these live in `src/data/content.ts` (`events`, `newsItems`,
-`sermons`) and are edited like any other text list.
+Most of the site's changeable content is now managed in **ERPNext** at
+`https://tlpci.frappe.cloud`, so a team member can update it without touching
+code. Log in, open the relevant list, add or edit a record, tick **Is
+Published**, and Save. The website picks it up within about **5 minutes** — no
+push or rebuild needed.
 
-**My recommendation: yes, manage these from ERPNext.** They change often and are
-exactly the kind of content a team should update without touching code. When
-ERPNext is ready, the plan is:
+### What ERPNext controls (the DocTypes)
 
-- Wire the Events, News, and Sermons sections to **pull live from ERPNext**.
-- Build them to **fail gracefully** — if ERPNext is empty or briefly
-  unreachable, the section shows a tidy "nothing here yet" message instead of
-  breaking the site.
+| DocType | Drives on the site |
+|---|---|
+| **Web Event** | Events page + homepage "Upcoming Events" + ministry posters |
+| **Web News** | News page + homepage "Latest News" + full article pages |
+| **Sermon** | Sermons page + homepage sermons |
+| **Gallery Album** | Gallery page + each ministry's photo grid (photos = the album's **Attachments**; tag with **Ministry**) |
+| **Ministry Page** | Each ministry's hero image |
+| **Hero Slide** | Homepage hero slider (ordered by Display Order) |
+| **Home Settings** | Testimonies background + the advertisement/Lord's Hour banner |
+| **Page Banner** | The top banner photo on interior pages |
+| **Executive Committee** | Leadership page (General Overseer, Council, Past Overseers) |
+| **Website Submission** | Form submissions inbox (see §9) |
 
-That keeps the *human-managed* content (events/news/sermons/articles) in
-ERPNext, where forgetting to post something is harmless, while the
-*always-on* content (below) stays in code.
+### The golden rule of ERPNext content: nothing ever goes blank
 
-When you're ready to connect ERPNext, tell me and I'll build the integration.
+Every one of these is a **fallback, not a hard replacement**. If a record is
+missing or an image field is empty, the site keeps showing the built-in
+default (the current photo or the sample text). So you can move content into
+ERPNext gradually and nothing breaks in the meantime. Only records with **Is
+Published** ticked appear on the site.
+
+### The two ERPNext users (keep these straight)
+
+- **Website Reader** — read-only, used by the site to *display* content. Its API
+  key/secret live in Vercel as `ERPNEXT_URL`, `ERPNEXT_API_KEY`,
+  `ERPNEXT_API_SECRET`.
+- **Website Writer** — create-only, used by the contact/prayer/etc. forms to
+  *save* submissions. Its keys live in Vercel as `ERPNEXT_WRITE_API_KEY`,
+  `ERPNEXT_WRITE_API_SECRET`.
+
+**Never put these keys in the code or share them in chat.** They go only in
+Vercel → Settings → Environment Variables (and a local `.env.local` for
+testing — see `.env.local.example`). If a key is ever exposed, regenerate it on
+that ERPNext user and update the env var.
+
+### Image sizes (shown as hints on each ERPNext field)
+
+Event poster square 1080×1080; News/Sermon/Hero/Page banners landscape 16:9
+(~1600–1920 wide); Gallery cover ~1200×900; Leadership portraits ~800×1000.
+Keep files under ~1–2 MB so pages stay fast.
+
+### Still in code (not ERPNext), by design
+
+Ministers list (Excel — §4), branches (§5), TELPSAM campuses (§6), and
+devotionals/verses (§8). These are either self-serve already or must never
+depend on someone posting.
 
 ---
 
@@ -218,37 +262,53 @@ golden loop.
 
 ---
 
-## 9. Forms & giving — need a connection before launch
+## 9. Forms & the submissions inbox
 
-The Contact, Prayer Request, Plan-a-Visit, Volunteer, and Newsletter forms
-currently **validate and show a thank-you, but don't send anywhere yet.** The
-Give page is a demo. Before launch, connect:
+The Contact, Prayer Request, Plan-a-Visit, Volunteer, and Newsletter forms all
+save into ERPNext as **Website Submission** records — one inbox for everything.
+Open the **Website Submission** list in ERPNext to read them; filter by **Form
+Type** (Contact / Prayer Request / Volunteer / Plan a Visit / Newsletter).
+Prayer requests carry a **Confidential** flag.
 
-- **Forms** → a form service (e.g. Formspree) or an email/API endpoint.
-- **Giving** → a Ghana payment provider (Mobile Money via Paystack/Hubtel, etc.).
+How it works: a form posts to a small endpoint on the site (`/api/submit`),
+which creates the record using the **Website Writer** key (§7). A honeypot and
+rate limit block spam; email and phone are validated. To get an email alert on
+each submission, set up a **Notification** in ERPNext on the Website Submission
+DocType.
 
-Tell me when you have accounts for these and I'll wire them in.
+If the write keys aren't set, forms still show the thank-you screen but don't
+store anything — so nothing breaks before the keys are added.
+
+**Giving is hidden for now.** The Give page and its menu/footer links are
+removed, and `/get-involved/give` redirects away. To enable online giving later,
+we'll wire a Ghana provider (Mobile Money via Paystack/Hubtel) with server-side
+verification and restore the page.
 
 ---
 
 ## 10. Things best left to a developer (me)
 
-- Adding brand-new pages or sections.
-- Linking newly-added photos into the code (§2).
-- The ERPNext, forms, and payment integrations.
+- Adding brand-new pages or sections, or new ERPNext DocTypes/fields.
+- Adding a new field to an existing DocType (the site must be told to read it).
+- Restoring the Give page and wiring a payment provider.
 - Anything involving changing code structure rather than text-in-quotes.
 
-For these, just describe what you want and I'll handle it.
+For these, just describe what you want and I'll handle it. When you add or rename
+a **field** in an ERPNext DocType, tell me the exact fieldname so the site maps
+to it (a mismatched name makes that section fall back to the built-in default).
 
 ---
 
 ## Launch checklist (one-time)
 
-- [ ] `npm install` (picks up the patched xlsx security update)
+- [ ] `npm install` locally, then `npm run build` to confirm it compiles
+- [ ] Set the ERPNext env vars in Vercel: `ERPNEXT_URL`, `ERPNEXT_API_KEY`,
+      `ERPNEXT_API_SECRET`, `ERPNEXT_WRITE_API_KEY`, `ERPNEXT_WRITE_API_SECRET`
+- [ ] Confirm the **File** DocType is readable by Website Reader (for gallery photos)
+- [ ] Create one published Web Event to confirm live content flows
+- [ ] (Optional) Add an ERPNext Notification to email the team on new submissions
 - [ ] Set `SITE_URL` in `src/lib/constants.ts` to your real domain
 - [ ] Add your domain in Vercel → Settings → Domains
-- [ ] Connect the forms to a backend
-- [ ] Connect the Give page to a payment provider
-- [ ] Add real photos (§2) and tell me to link them
+- [ ] Add real photos (upload in ERPNext, or send to me for in-code slots)
 - [ ] Footer social icons → your real Facebook/YouTube/etc. links
 - [ ] Provide remaining Lord's Academy locations & Deacons leader names
