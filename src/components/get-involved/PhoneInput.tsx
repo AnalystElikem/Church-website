@@ -20,7 +20,7 @@ const CODES: { country: string; dial: string }[] = [
   { country: "South Africa", dial: "+27" },
   { country: "United Arab Emirates", dial: "+971" },
   { country: "Australia", dial: "+61" },
-  { country: "Other (type full number)", dial: "" },
+  { country: "Other", dial: "" },
 ];
 
 export default function PhoneInput({
@@ -39,32 +39,39 @@ export default function PhoneInput({
 
   return (
     <div className="flex gap-2">
-      <select
-        aria-label="Country code"
-        value={dial}
-        onChange={(e) => setDial(e.target.value)}
-        className="field w-[7.5rem] shrink-0"
-      >
-        {CODES.map((c) => (
-          <option key={`${c.country}-${c.dial}`} value={c.dial}>
-            {c.dial ? `${c.dial} ` : ""}
-            {c.country.replace(" (type full number)", "")}
-          </option>
-        ))}
-      </select>
-      <input
-        type="tel"
-        inputMode="tel"
-        required={required}
-        value={number}
-        onChange={(e) => setNumber(e.target.value)}
-        pattern="[0-9()\-\s]{6,20}"
-        title="Enter a valid phone number (digits only, 6–20 characters)"
-        placeholder={required ? `${label} *` : label}
-        aria-label={label}
-        className="field flex-1"
-      />
-      {/* Combined value is what gets submitted */}
+      {/* Country code — fixed width so it can't swallow the number field */}
+      <div className="w-24 shrink-0 sm:w-28">
+        <select
+          aria-label="Country code"
+          value={dial}
+          onChange={(e) => setDial(e.target.value)}
+          className="field w-full"
+        >
+          {CODES.map((c) => (
+            <option key={`${c.country}-${c.dial}`} value={c.dial}>
+              {c.dial ? `${c.dial} ${c.country}` : c.country}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Number — takes the remaining space; min-w-0 lets it shrink cleanly */}
+      <div className="min-w-0 flex-1">
+        <input
+          type="tel"
+          inputMode="tel"
+          required={required}
+          value={number}
+          onChange={(e) => setNumber(e.target.value)}
+          pattern="[0-9()\-\s]{6,20}"
+          title="Enter a valid phone number (digits only, 6–20 characters)"
+          placeholder={required ? `${label} *` : label}
+          aria-label={label}
+          className="field w-full"
+        />
+      </div>
+
+      {/* Combined value that actually gets submitted */}
       <input type="hidden" name="phone" value={combined} />
     </div>
   );
