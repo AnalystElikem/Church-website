@@ -10,6 +10,7 @@ import {
   getMinistryHero,
   getMinistryGallery,
   getMinistryLeaders,
+  getMinistryEvent,
 } from "@/lib/content-source";
 
 export const metadata: Metadata = {
@@ -68,10 +69,11 @@ const leaders = [
 export const revalidate = 300;
 
 export default async function StudentsMinistryPage() {
-  const [hero, gallery, liveLeaders] = await Promise.all([
+  const [hero, gallery, liveLeaders, ministryEvent] = await Promise.all([
     getMinistryHero("Students"),
     getMinistryGallery("Students"),
     getMinistryLeaders("Students"),
+    getMinistryEvent("Students"),
   ]);
   return (
     <>
@@ -276,7 +278,7 @@ export default async function StudentsMinistryPage() {
 
       <MinistryLeaders leaders={liveLeaders ?? leaders} />
 
-      <MinistryEventPoster />
+      <MinistryEventPoster image={ministryEvent?.poster ?? ""} />
 
       <MinistryGallery
         images={gallery}

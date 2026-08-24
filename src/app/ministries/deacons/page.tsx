@@ -10,6 +10,7 @@ import {
   getMinistryHero,
   getMinistryGallery,
   getMinistryLeaders,
+  getMinistryEvent,
 } from "@/lib/content-source";
 
 const leaders = [
@@ -50,10 +51,11 @@ const duties = [
 export const revalidate = 300;
 
 export default async function DeaconsMinistryPage() {
-  const [hero, gallery, liveLeaders] = await Promise.all([
+  const [hero, gallery, liveLeaders, ministryEvent] = await Promise.all([
     getMinistryHero("Deacons & Deaconesses"),
     getMinistryGallery("Deacons & Deaconesses"),
     getMinistryLeaders("Deacons & Deaconesses"),
+    getMinistryEvent("Deacons & Deaconesses"),
   ]);
   return (
     <>
@@ -150,7 +152,7 @@ export default async function DeaconsMinistryPage() {
 
       <MinistryLeaders leaders={liveLeaders ?? leaders} />
 
-      <MinistryEventPoster />
+      <MinistryEventPoster image={ministryEvent?.poster ?? ""} />
 
       <MinistryGallery
         images={gallery}

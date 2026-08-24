@@ -74,20 +74,23 @@ function eventDateOf(r: Record<string, string>): string {
   );
 }
 
-export async function getEvents(): Promise<EventItem[]> {
-  // Request all fields ("*") so a differently-named field never breaks the query.
-  const rows = await erpnextList<Record<string, string>>("Web Event", {
-    fields: ["*"],
-    filters: [["is_published", "=", 1]],
-  });
-  if (!rows || rows.length === 0) return fallbackEvents;
-  // Sort by start date ascending, in code (robust to field naming).
+// A blank (or "church-wide") Ministry means the event belongs on the main
+// homepage / Events page. Any other value routes it to that ministry's page.
+const CHURCH_WIDE = new Set(["", "General", "Main", "Church-wide", "All"]);
+function eventMinistryOf(r: Record<string, string>): string {
+  return (r.ministry ?? "").trim();
+}
+
+function sortByEventDate(rows: Record<string, string>[]) {
   rows.sort(
     (a, b) =>
       (parseDate(eventDateOf(a))?.getTime() ?? 0) -
       (parseDate(eventDateOf(b))?.getTime() ?? 0)
   );
-  return rows.map((r, i) => ({
+}
+
+function mapEvent(r: Record<string, string>, i: number): EventItem {
+  return {
     id: r.name ?? i,
     title: r.title ?? "",
     date: fmtShort(eventDateOf(r)),
@@ -96,7 +99,38 @@ export async function getEvents(): Promise<EventItem[]> {
     category: r.category ?? "",
     description: r.description ?? "",
     poster: absoluteFileUrl(r.poster),
-  }));
+  };
+}
+
+/** Church-wide events (blank/General Ministry) for the homepage + Events page. */
+export async function getEvents(): Promise<EventItem[]> {
+  const rows = await erpnextList<Record<string, string>>("Web Event", {
+    fields: ["*"],
+    filters: [["is_published", "=", 1]],
+  });
+  // Not connected or DocType empty → show the built-in samples.
+  if (!rows || rows.length === 0) return fallbackEvents;
+  // Otherwise show only the church-wide ones (may be empty — the homepage then
+  // shows placeholder slots rather than reverting to samples).
+  const churchWide = rows.filter((r) => CHURCH_WIDE.has(eventMinistryOf(r)));
+  sortByEventDate(churchWide);
+  return churchWide.map(mapEvent);
+}
+
+/** The next published event tagged to a given ministry (or null). */
+export async function getMinistryEvent(
+  ministry: string
+): Promise<EventItem | null> {
+  const rows = await erpnextList<Record<string, string>>("Web Event", {
+    fields: ["*"],
+    filters: [
+      ["is_published", "=", 1],
+      ["ministry", "=", ministry],
+    ],
+  });
+  if (!rows || rows.length === 0) return null;
+  sortByEventDate(rows);
+  return mapEvent(rows[0], 0);
 }
 
 // ----------------------------------------------------------------------- News

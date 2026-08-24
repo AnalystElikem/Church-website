@@ -203,7 +203,7 @@ push or rebuild needed.
 
 | DocType | Drives on the site |
 |---|---|
-| **Web Event** | Events page + homepage "Upcoming Events" + ministry posters |
+| **Web Event** | Events. Leave **Ministry** blank → shows on the homepage + Events page. Set **Ministry** → shows on that ministry's page instead. No poster uploaded → shows the logo placeholder. |
 | **Web News** | News page + homepage "Latest News" + full article pages |
 | **Sermon** | Sermons page + homepage sermons |
 | **Gallery Album** | Gallery page + each ministry's photo grid (photos = the album's **Attachments**; tag with **Ministry**) |

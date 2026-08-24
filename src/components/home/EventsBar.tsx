@@ -7,9 +7,13 @@ import { events as fallbackEvents } from "@/data/content";
 import type { EventItem } from "@/lib/content-source";
 
 export default function EventsBar({ events }: { events?: EventItem[] }) {
-  const list: EventItem[] =
-    events && events.length ? events : fallbackEvents;
+  // `events` is always provided by the homepage (may be an empty church-wide
+  // list). Only fall back to samples if the prop is entirely absent.
+  const list: EventItem[] = events ?? fallbackEvents;
   const featured = list.slice(0, 3);
+  // Always show 3 slots on the homepage — fill any empties with a branded
+  // "coming soon" placeholder until there are three real events.
+  const placeholders = Math.max(0, 3 - featured.length);
 
   return (
     <section className="bg-muted-surface py-16 lg:py-24">
@@ -81,6 +85,35 @@ export default function EventsBar({ events }: { events?: EventItem[] }) {
               </Link>
             );
           })}
+          {Array.from({ length: placeholders }).map((_, i) => (
+            <div
+              key={`placeholder-${i}`}
+              className="card-shadow block overflow-hidden"
+            >
+              <div className="relative aspect-square w-full overflow-hidden bg-white">
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 border-b border-border-subtle bg-gradient-to-b from-white to-muted-surface p-6 text-center">
+                  <Image
+                    src={CHURCH_LOGO}
+                    alt=""
+                    width={64}
+                    height={64}
+                    className="h-16 w-16 object-contain opacity-90"
+                  />
+                  <p className="text-xs uppercase tracking-[0.2em] text-text-muted">
+                    Poster coming soon
+                  </p>
+                </div>
+              </div>
+              <div className="p-5">
+                <p className="text-[11px] font-bold uppercase tracking-wide text-primary">
+                  Coming soon
+                </p>
+                <h3 className="mt-1 font-bold text-foreground/70">
+                  New event to be announced
+                </h3>
+              </div>
+            </div>
+          ))}
         </div>
 
         <div className="mt-8 text-center sm:hidden">

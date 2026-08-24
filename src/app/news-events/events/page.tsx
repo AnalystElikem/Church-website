@@ -103,6 +103,12 @@ export default async function EventsPage() {
             </p>
           </div>
 
+          {events.length === 0 && (
+            <p className="mt-8 text-text-muted">
+              No church-wide events are scheduled right now — please check back
+              soon, or visit a ministry page for its events.
+            </p>
+          )}
           <ul className="mt-8 space-y-4">
             {events.map((event) => {
               const [month, day] = event.date.split(" ");

@@ -4,7 +4,12 @@ import Link from "next/link";
 import { HandHeart, Plane, HeartHandshake } from "lucide-react";
 import OtherMinistries from "@/components/ministries/OtherMinistries";
 import MinistryGallery from "@/components/ministries/MinistryGallery";
-import { getMinistryHero, getMinistryGallery } from "@/lib/content-source";
+import MinistryEventPoster from "@/components/ministries/MinistryEventPoster";
+import {
+  getMinistryHero,
+  getMinistryGallery,
+  getMinistryEvent,
+} from "@/lib/content-source";
 import PrayersForSouls from "@/components/ministries/PrayersForSouls";
 
 export const metadata: Metadata = {
@@ -34,9 +39,10 @@ const paths = [
 export const revalidate = 300;
 
 export default async function MissionsMinistryPage() {
-  const [hero, gallery] = await Promise.all([
+  const [hero, gallery, ministryEvent] = await Promise.all([
     getMinistryHero("Missions"),
     getMinistryGallery("Missions"),
+    getMinistryEvent("Missions"),
   ]);
   return (
     <>
@@ -153,6 +159,14 @@ export default async function MissionsMinistryPage() {
           </Link>
         </div>
       </section>
+
+      {/* Upcoming Missions event — only shown when one is tagged in ERPNext */}
+      {ministryEvent && (
+        <MinistryEventPoster
+          image={ministryEvent.poster ?? ""}
+          heading="Upcoming Mission Event"
+        />
+      )}
 
       {/* Prayers for Souls slider */}
       <PrayersForSouls />
