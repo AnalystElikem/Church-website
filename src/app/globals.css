@@ -289,3 +289,53 @@ body {
   background: url("https://images.unsplash.com/photo-1512820790803-83ca734da794?w=800&q=80")
     center / cover no-repeat;
 }
+
+/* Rich-text article body — styles the sanitized HTML injected on news detail
+   pages, since Tailwind's reset strips default list/heading styling. */
+.prose-tlpci h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-foreground);
+  margin: 1.75rem 0 0.75rem;
+}
+.prose-tlpci h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-foreground);
+  margin: 1.5rem 0 0.5rem;
+}
+.prose-tlpci p {
+  margin: 0 0 1rem;
+}
+.prose-tlpci ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+  margin: 0 0 1rem;
+}
+.prose-tlpci ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+  margin: 0 0 1rem;
+}
+.prose-tlpci li {
+  margin: 0.35rem 0;
+}
+.prose-tlpci a {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+.prose-tlpci strong {
+  font-weight: 700;
+  color: var(--color-foreground);
+}
+.prose-tlpci blockquote {
+  border-left: 3px solid var(--color-primary);
+  padding-left: 1rem;
+  font-style: italic;
+  margin: 1rem 0;
+}
+.prose-tlpci img {
+  max-width: 100%;
+  height: auto;
+  margin: 1rem 0;
+}

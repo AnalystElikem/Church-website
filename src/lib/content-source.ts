@@ -136,6 +136,12 @@ export async function getNews(): Promise<NewsItem[]> {
   }));
 }
 
+/** A single news item by its id/name (from getNews, so same fallback applies). */
+export async function getNewsItem(id: string): Promise<NewsItem | null> {
+  const all = await getNews();
+  return all.find((n) => String(n.id) === id) ?? null;
+}
+
 // -------------------------------------------------------------------- Sermons
 export type SermonItem = {
   id: number | string;

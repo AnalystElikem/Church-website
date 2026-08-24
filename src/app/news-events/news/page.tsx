@@ -57,10 +57,10 @@ export default async function NewsPage() {
                 {featured.excerpt}
               </p>
               <Link
-                href="/news-events/events"
+                href={`/news-events/news/${encodeURIComponent(String(featured.id))}`}
                 className="mt-6 inline-block text-xs font-bold uppercase tracking-wide text-primary hover:underline"
               >
-                See related events →
+                Read full story →
               </Link>
             </div>
           </article>
@@ -75,7 +75,11 @@ export default async function NewsPage() {
           </h2>
           <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {rest.map((item) => (
-              <article key={item.id} className="group">
+              <Link
+                key={item.id}
+                href={`/news-events/news/${encodeURIComponent(String(item.id))}`}
+                className="group block"
+              >
                 <div className="relative aspect-[4/3] overflow-hidden bg-surface">
                   <Image
                     src={item.image}
@@ -94,7 +98,7 @@ export default async function NewsPage() {
                 <p className="mt-2 text-sm leading-relaxed text-text-muted">
                   {item.excerpt}
                 </p>
-              </article>
+              </Link>
             ))}
           </div>
         </div>

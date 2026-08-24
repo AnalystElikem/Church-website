@@ -23,7 +23,7 @@ export default function BottomColumns({ news }: { news?: NewsItem[] }) {
           {latest.map((item) => (
             <Link
               key={item.id}
-              href="/news-events/news"
+              href={`/news-events/news/${encodeURIComponent(String(item.id))}`}
               className="card-shadow group overflow-hidden transition-shadow hover:shadow-md"
             >
               <div className="relative h-44 overflow-hidden">

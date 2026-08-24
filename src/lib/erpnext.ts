@@ -18,6 +18,10 @@ const API_SECRET = process.env.ERPNEXT_API_SECRET || "";
 // ERPNext appear on the site within this window, no rebuild needed.
 export const ERPNEXT_REVALIDATE = 300;
 
+// Give up on a slow/unreachable ERPNext quickly and fall back to in-code content
+// rather than letting a page render hang.
+const REQUEST_TIMEOUT_MS = 8000;
+
 const IMAGE_EXT = /\.(jpe?g|png|webp|gif|avif|svg)(\?.*)?$/i;
 
 export function erpnextConfigured(): boolean {
@@ -29,6 +33,23 @@ function authHeaders() {
     Authorization: `token ${API_KEY}:${API_SECRET}`,
     Accept: "application/json",
   };
+}
+
+// fetch() with a hard timeout. Returns null on timeout or any network error.
+async function timedFetch(url: string): Promise<Response | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    return await fetch(url, {
+      headers: authHeaders(),
+      signal: controller.signal,
+      next: { revalidate: ERPNEXT_REVALIDATE },
+    });
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 type ListOptions = {
@@ -58,12 +79,9 @@ export async function erpnextList<T = Record<string, unknown>>(
     doctype
   )}?${params.toString()}`;
 
+  const res = await timedFetch(url);
+  if (!res || !res.ok) return null;
   try {
-    const res = await fetch(url, {
-      headers: authHeaders(),
-      next: { revalidate: ERPNEXT_REVALIDATE },
-    });
-    if (!res.ok) return null;
     const json = (await res.json()) as { data?: T[] };
     return json?.data ?? null;
   } catch {
@@ -80,12 +98,9 @@ export async function erpnextDoc<T = Record<string, unknown>>(
   const url = `${BASE_URL}/api/resource/${encodeURIComponent(
     doctype
   )}/${encodeURIComponent(name)}`;
+  const res = await timedFetch(url);
+  if (!res || !res.ok) return null;
   try {
-    const res = await fetch(url, {
-      headers: authHeaders(),
-      next: { revalidate: ERPNEXT_REVALIDATE },
-    });
-    if (!res.ok) return null;
     const json = (await res.json()) as { data?: T };
     return json?.data ?? null;
   } catch {
