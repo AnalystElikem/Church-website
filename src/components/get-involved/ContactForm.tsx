@@ -50,13 +50,13 @@ export default function ContactForm() {
         className="field"
         aria-label="Email address"
       />
-      <PhoneInput />
+      <PhoneInput className="sm:col-span-2" />
       <input
         type="text"
         name="subject"
         required
         placeholder="Subject *"
-        className="field"
+        className="field sm:col-span-2"
         aria-label="Subject"
       />
       <textarea

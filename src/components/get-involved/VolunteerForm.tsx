@@ -38,10 +38,10 @@ export default function VolunteerForm({ areas }: { areas: string[] }) {
         required
         minLength={2}
         placeholder="Full name *"
-        className="field"
+        className="field md:col-span-2"
         aria-label="Full name"
       />
-      <PhoneInput required />
+      <PhoneInput required className="md:col-span-2" />
       <input
         type="email"
         name="email"

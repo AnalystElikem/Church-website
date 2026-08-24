@@ -38,13 +38,36 @@ export default function PlanVisitForm() {
         name="name"
         required
         minLength={2}
-        className="field"
+        className="field sm:col-span-2"
         placeholder="Full name *"
         aria-label="Full name"
       />
-      <PhoneInput required />
-      <BranchSelect required className="field" />
-      <input type="date" name="visit_date" className="field" aria-label="Visit date" />
+      <PhoneInput required className="sm:col-span-2" />
+      <div className="flex flex-col">
+        <label
+          htmlFor="visit_branch"
+          className="mb-1 text-xs font-medium uppercase tracking-wide text-text-muted"
+        >
+          Which branch?
+        </label>
+        <BranchSelect required className="field" />
+      </div>
+      <div className="flex flex-col">
+        <label
+          htmlFor="visit_date"
+          className="mb-1 text-xs font-medium uppercase tracking-wide text-text-muted"
+        >
+          Preferred visit date{" "}
+          <span className="lowercase text-text-muted/70">(optional)</span>
+        </label>
+        <input
+          type="date"
+          id="visit_date"
+          name="visit_date"
+          className="field"
+          aria-label="Visit date"
+        />
+      </div>
       <textarea
         rows={4}
         name="details"

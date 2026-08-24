@@ -26,9 +26,11 @@ const CODES: { country: string; dial: string }[] = [
 export default function PhoneInput({
   required = false,
   label = "Phone number",
+  className = "",
 }: {
   required?: boolean;
   label?: string;
+  className?: string;
 }) {
   const [dial, setDial] = useState("+233");
   const [number, setNumber] = useState("");
@@ -38,9 +40,9 @@ export default function PhoneInput({
     : "";
 
   return (
-    <div className="flex gap-2">
+    <div className={`flex gap-2 ${className}`}>
       {/* Country code — fixed width so it can't swallow the number field */}
-      <div className="w-24 shrink-0 sm:w-28">
+      <div className="w-32 shrink-0 sm:w-40">
         <select
           aria-label="Country code"
           value={dial}
