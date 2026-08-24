@@ -231,6 +231,29 @@ export async function getMinistryHero(ministry: string): Promise<string | null> 
   return absoluteFileUrl(rows?.[0]?.hero_image);
 }
 
+// ---------------------------------------------------------- Ministry leaders
+export type MinistryLeader = { name: string; role: string; image: string };
+
+/** Leaders for a ministry (null when none in ERPNext → page keeps its code list). */
+export async function getMinistryLeaders(
+  ministry: string
+): Promise<MinistryLeader[] | null> {
+  const rows = await erpnextList<Record<string, string>>("Ministry Leader", {
+    fields: ["full_name", "role", "photo", "display_order"],
+    filters: [
+      ["is_published", "=", 1],
+      ["ministry", "=", ministry],
+    ],
+    orderBy: "display_order asc",
+  });
+  if (!rows || rows.length === 0) return null;
+  return rows.map((r) => ({
+    name: r.full_name ?? "",
+    role: r.role ?? "",
+    image: absoluteFileUrl(r.photo) ?? "",
+  }));
+}
+
 // --------------------------------------------------------------- Page banner
 export async function getPageBanner(page: string): Promise<string | null> {
   const rows = await erpnextList<Record<string, string>>("Page Banner", {

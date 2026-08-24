@@ -4,7 +4,11 @@ import Link from "next/link";
 import OtherMinistries from "@/components/ministries/OtherMinistries";
 import MinistryLeaders from "@/components/ministries/MinistryLeaders";
 import MinistryGallery from "@/components/ministries/MinistryGallery";
-import { getMinistryHero, getMinistryGallery } from "@/lib/content-source";
+import {
+  getMinistryHero,
+  getMinistryGallery,
+  getMinistryLeaders,
+} from "@/lib/content-source";
 import MinistryEventPoster from "@/components/ministries/MinistryEventPoster";
 
 export const metadata: Metadata = {
@@ -30,9 +34,10 @@ const leaders = [
 export const revalidate = 300;
 
 export default async function ChildrenMinistryPage() {
-  const [hero, gallery] = await Promise.all([
+  const [hero, gallery, liveLeaders] = await Promise.all([
     getMinistryHero("Children"),
     getMinistryGallery("Children"),
+    getMinistryLeaders("Children"),
   ]);
   return (
     <>
@@ -100,7 +105,7 @@ export default async function ChildrenMinistryPage() {
         </div>
       </section>
 
-      <MinistryLeaders leaders={leaders} />
+      <MinistryLeaders leaders={liveLeaders ?? leaders} />
 
       <MinistryEventPoster />
 

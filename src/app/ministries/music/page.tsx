@@ -5,7 +5,7 @@ import { Music2, Mic2, Users, Sliders } from "lucide-react";
 import OtherMinistries from "@/components/ministries/OtherMinistries";
 import MinistryEventPoster from "@/components/ministries/MinistryEventPoster";
 import MinistryLeaders from "@/components/ministries/MinistryLeaders";
-import { getMinistryHero } from "@/lib/content-source";
+import { getMinistryHero, getMinistryLeaders } from "@/lib/content-source";
 
 export const metadata: Metadata = {
   title: "Music Ministry",
@@ -43,7 +43,10 @@ const teams = [
 export const revalidate = 300;
 
 export default async function MusicMinistryPage() {
-  const hero = await getMinistryHero("Music");
+  const [hero, liveLeaders] = await Promise.all([
+    getMinistryHero("Music"),
+    getMinistryLeaders("Music"),
+  ]);
   return (
     <>
       <section className="relative h-[240px] overflow-hidden md:h-[320px]">
@@ -121,7 +124,7 @@ export default async function MusicMinistryPage() {
         </div>
       </section>
 
-      <MinistryLeaders leaders={leaders} heading="Ministry Leadership" />
+      <MinistryLeaders leaders={liveLeaders ?? leaders} heading="Ministry Leadership" />
 
       <MinistryEventPoster />
 

@@ -56,10 +56,12 @@ That's it. If you can do those three steps, you can update almost anything below
 ## 2. Images — what to add and exactly where
 
 > **Most changeable images now live in ERPNext (§7)** — hero slides, ministry
-> heroes, gallery photos, event posters, news/sermon images, page banners. Upload
-> them there and they replace the built-in ones. The folders below are the
-> **built-in fallbacks** the site shows until an ERPNext image is set (and for
-> the few fixed images like the logo and GO portrait).
+> heroes, **ministry leader photos**, gallery photos, event posters, news/sermon
+> images, page banners, and all leadership portraits. Upload them there and they
+> replace the built-in ones. The folders below are the **built-in fallbacks** the
+> site shows until an ERPNext image is set (and for the few fixed images like the
+> logo). The "pending photos" table below is now optional — prefer uploading in
+> ERPNext.
 
 All images live under `public/images/`, organised into folders. There's a map
 in `public/images/README.md`, and a `_PUT-IMAGES-HERE.txt` note inside each
@@ -206,6 +208,7 @@ push or rebuild needed.
 | **Sermon** | Sermons page + homepage sermons |
 | **Gallery Album** | Gallery page + each ministry's photo grid (photos = the album's **Attachments**; tag with **Ministry**) |
 | **Ministry Page** | Each ministry's hero image |
+| **Ministry Leader** | The leaders shown on each ministry page (name, role, photo) |
 | **Hero Slide** | Homepage hero slider (ordered by Display Order) |
 | **Home Settings** | Testimonies background + the advertisement/Lord's Hour banner |
 | **Page Banner** | The top banner photo on interior pages |

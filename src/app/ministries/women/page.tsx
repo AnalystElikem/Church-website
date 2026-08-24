@@ -5,7 +5,11 @@ import OtherMinistries from "@/components/ministries/OtherMinistries";
 import MinistryEventPoster from "@/components/ministries/MinistryEventPoster";
 import MinistryLeaders from "@/components/ministries/MinistryLeaders";
 import MinistryGallery from "@/components/ministries/MinistryGallery";
-import { getMinistryHero, getMinistryGallery } from "@/lib/content-source";
+import {
+  getMinistryHero,
+  getMinistryGallery,
+  getMinistryLeaders,
+} from "@/lib/content-source";
 
 export const metadata: Metadata = {
   title: "Women's Ministry",
@@ -41,9 +45,10 @@ const circles = [
 export const revalidate = 300;
 
 export default async function WomenMinistryPage() {
-  const [hero, gallery] = await Promise.all([
+  const [hero, gallery, liveLeaders] = await Promise.all([
     getMinistryHero("Women"),
     getMinistryGallery("Women"),
+    getMinistryLeaders("Women"),
   ]);
   return (
     <>
@@ -123,7 +128,7 @@ export default async function WomenMinistryPage() {
         </div>
       </section>
 
-      <MinistryLeaders leaders={leaders} />
+      <MinistryLeaders leaders={liveLeaders ?? leaders} />
 
       <MinistryEventPoster />
 

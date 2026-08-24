@@ -6,7 +6,11 @@ import OtherMinistries from "@/components/ministries/OtherMinistries";
 import MinistryEventPoster from "@/components/ministries/MinistryEventPoster";
 import MinistryLeaders from "@/components/ministries/MinistryLeaders";
 import MinistryGallery from "@/components/ministries/MinistryGallery";
-import { getMinistryHero, getMinistryGallery } from "@/lib/content-source";
+import {
+  getMinistryHero,
+  getMinistryGallery,
+  getMinistryLeaders,
+} from "@/lib/content-source";
 
 const leaders = [
   { name: "", role: "Senior Deacon", image: "" },
@@ -46,9 +50,10 @@ const duties = [
 export const revalidate = 300;
 
 export default async function DeaconsMinistryPage() {
-  const [hero, gallery] = await Promise.all([
+  const [hero, gallery, liveLeaders] = await Promise.all([
     getMinistryHero("Deacons & Deaconesses"),
     getMinistryGallery("Deacons & Deaconesses"),
+    getMinistryLeaders("Deacons & Deaconesses"),
   ]);
   return (
     <>
@@ -143,7 +148,7 @@ export default async function DeaconsMinistryPage() {
         </div>
       </section>
 
-      <MinistryLeaders leaders={leaders} />
+      <MinistryLeaders leaders={liveLeaders ?? leaders} />
 
       <MinistryEventPoster />
 
