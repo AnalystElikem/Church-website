@@ -43,7 +43,7 @@ export default function PlanVisitForm() {
         aria-label="Full name"
       />
       <PhoneInput required className="sm:col-span-2" />
-      <div className="flex flex-col">
+      <div className="flex min-w-0 flex-col">
         <label
           htmlFor="visit_branch"
           className="mb-1 text-xs font-medium uppercase tracking-wide text-text-muted"
@@ -52,7 +52,7 @@ export default function PlanVisitForm() {
         </label>
         <BranchSelect required className="field" />
       </div>
-      <div className="flex flex-col">
+      <div className="flex min-w-0 flex-col">
         <label
           htmlFor="visit_date"
           className="mb-1 text-xs font-medium uppercase tracking-wide text-text-muted"

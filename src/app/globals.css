@@ -339,3 +339,14 @@ body {
   height: auto;
   margin: 1rem 0;
 }
+
+/* iOS Safari gives date/time inputs an intrinsic width that overflows their
+   container. Constrain them so they behave like every other field. */
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"] {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
