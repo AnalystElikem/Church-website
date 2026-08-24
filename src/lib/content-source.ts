@@ -63,20 +63,34 @@ export type EventItem = {
   poster?: string | null;
 };
 
+// Read the event's start date regardless of how the field was named in ERPNext.
+function eventDateOf(r: Record<string, string>): string {
+  return (
+    r.event_date ??
+    r.event_start_date ??
+    r.start_date ??
+    r.date ??
+    ""
+  );
+}
+
 export async function getEvents(): Promise<EventItem[]> {
+  // Request all fields ("*") so a differently-named field never breaks the query.
   const rows = await erpnextList<Record<string, string>>("Web Event", {
-    fields: [
-      "name", "title", "event_date", "time",
-      "location", "category", "description", "poster",
-    ],
+    fields: ["*"],
     filters: [["is_published", "=", 1]],
-    orderBy: "event_date asc",
   });
   if (!rows || rows.length === 0) return fallbackEvents;
+  // Sort by start date ascending, in code (robust to field naming).
+  rows.sort(
+    (a, b) =>
+      (parseDate(eventDateOf(a))?.getTime() ?? 0) -
+      (parseDate(eventDateOf(b))?.getTime() ?? 0)
+  );
   return rows.map((r, i) => ({
     id: r.name ?? i,
     title: r.title ?? "",
-    date: fmtShort(r.event_date),
+    date: fmtShort(eventDateOf(r)),
     time: r.time ?? "",
     location: r.location ?? "",
     category: r.category ?? "",
@@ -96,22 +110,28 @@ export type NewsItem = {
   body?: string;
 };
 
+function newsDateOf(r: Record<string, string>): string {
+  return r.date ?? r.publish_date ?? r.published_on ?? "";
+}
+
 export async function getNews(): Promise<NewsItem[]> {
   const rows = await erpnextList<Record<string, string>>("Web News", {
-    fields: [
-      "name", "title", "date", "category", "excerpt", "body", "image",
-    ],
+    fields: ["*"],
     filters: [["is_published", "=", 1]],
-    orderBy: "date desc",
   });
   if (!rows || rows.length === 0) return fallbackNews;
+  rows.sort(
+    (a, b) =>
+      (parseDate(newsDateOf(b))?.getTime() ?? 0) -
+      (parseDate(newsDateOf(a))?.getTime() ?? 0)
+  );
   return rows.map((r, i) => ({
     id: r.name ?? i,
     title: r.title ?? "",
-    date: fmtLong(r.date),
+    date: fmtLong(newsDateOf(r)),
     category: r.category ?? "",
     excerpt: r.excerpt ?? "",
-    image: absoluteFileUrl(r.image) ?? DEFAULT_NEWS_IMAGE,
+    image: absoluteFileUrl(r.image ?? r.cover_image) ?? DEFAULT_NEWS_IMAGE,
     body: r.body ?? "",
   }));
 }
@@ -132,23 +152,26 @@ export type SermonItem = {
 
 export async function getSermons(): Promise<SermonItem[]> {
   const rows = await erpnextList<Record<string, string>>("Sermon", {
-    fields: [
-      "name", "title", "date", "category", "speaker",
-      "duration", "video_url", "audio_url", "thumbnail",
-    ],
+    fields: ["*"],
     filters: [["is_published", "=", 1]],
-    orderBy: "date desc",
   });
   if (!rows || rows.length === 0) return fallbackSermons;
+  rows.sort(
+    (a, b) =>
+      (parseDate(newsDateOf(b))?.getTime() ?? 0) -
+      (parseDate(newsDateOf(a))?.getTime() ?? 0)
+  );
   return rows.map((r, i) => ({
     id: r.name ?? i,
     title: r.title ?? "",
-    date: fmtLong(r.date),
+    date: fmtLong(newsDateOf(r)),
     category: r.category ?? "",
     speaker: r.speaker ?? "",
-    scripture: "", // dropped from the ERPNext Sermon DocType
+    scripture: r.scripture ?? "", // dropped from ERPNext, kept optional
     duration: r.duration ?? "",
-    image: absoluteFileUrl(r.thumbnail) ?? DEFAULT_SERMON_IMAGE,
+    image:
+      absoluteFileUrl(r.thumbnail ?? r.image ?? r.cover_image) ??
+      DEFAULT_SERMON_IMAGE,
     videoUrl: r.video_url ?? "",
     audioUrl: r.audio_url ?? "",
   }));
